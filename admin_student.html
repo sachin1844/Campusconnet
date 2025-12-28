@@ -1,0 +1,238 @@
+{% extends "admin_dashboard.html" %}
+
+{% block title %}Student Management{% endblock %}
+{% block heading %}Manage Students{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<div class="container mt-4">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Add New Student -->
+    <h3>Add New Student</h3>
+    <form method="POST" action="{{ url_for('add_student') }}" class="row g-3 mb-5">
+        <div class="col-md-3">
+            <label for="student_id" class="form-label">Student ID</label>
+            <input type="text" class="form-control" name="student_id" required>
+        </div>
+        <div class="col-md-3">
+            <label for="student_password" class="form-label">Password</label>
+            <input type="password" class="form-control" name="student_password" required>
+        </div>
+        <div class="col-md-3">
+            <label for="student_name" class="form-label">Student Name</label>
+            <input type="text" class="form-control" name="student_name" required>
+        </div>
+        <div class="col-md-3">
+            <label for="dob" class="form-label">Date of Birth</label>
+            <input type="date" class="form-control" name="dob" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select name="department" id="department" class="form-select" required>
+                <option value="">-- Select Department --</option>
+                <option value="CSE">CSE</option>
+                <option value="AIDS">AIDS</option>
+                <option value="EEE">EEE</option>
+                <option value="ECE">ECE</option>
+                <option value="CSBS">CSBS</option>
+                <option value="IT">IT</option>
+                <option value="AIML">AIML</option>
+                <option value="CIVIL">CIVIL</option>
+                <option value="MECH">MECH</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="class_name" class="form-label">Class</label>
+            <input type="text" class="form-control" name="class_name" required>
+        </div>
+        <div class="col-md-2">
+            <label for="year" class="form-label">Year</label>
+            <select name="year" id="year" class="form-select" required>
+                <option value="">-- Select Year --</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Semester</label>
+            <select name="semester" id="semester" class="form-select" required>
+                <option value="">-- Select Semester --</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-success w-100">Add Student</button>
+        </div>
+    </form>
+
+    <hr class="my-5">
+
+    <!-- Bulk Upload -->
+    <form action="{{ url_for('bulk_add_students') }}" method="POST" enctype="multipart/form-data" class="mb-5">
+        <label for="csv_file" class="form-label">Upload CSV File:</label>
+        <input type="file" name="csv_file" accept=".csv" required class="form-control mb-2">
+        <button type="submit" class="btn btn-primary">Import Students</button>
+    </form>
+
+    <!-- Dynamic Semester Selection Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const yearSelect = document.getElementById("year");
+            const semesterSelect = document.getElementById("semester");
+
+            const semesterMap = {
+                1: [1, 2],
+                2: [3, 4],
+                3: [5, 6],
+                4: [7, 8]
+            };
+
+            yearSelect.addEventListener("change", function () {
+                const selectedYear = yearSelect.value;
+                semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+
+                if (semesterMap[selectedYear]) {
+                    semesterMap[selectedYear].forEach(function (sem) {
+                        const opt = document.createElement("option");
+                        opt.value = sem;
+                        opt.textContent = sem;
+                        semesterSelect.appendChild(opt);
+                    });
+                }
+            });
+        });
+    </script>
+
+    <!-- Filter Students -->
+    <h3>All Students</h3>
+    <form method="GET" action="{{ url_for('admin_students') }}" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Department</label>
+            <select name="student_department" class="form-select">
+                <option value="">All</option>
+                {% for dept in student_departments %}
+                    <option value="{{ dept }}" {% if dept == selected_student_department %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Semester</label>
+            <select name="semester" class="form-select">
+                <option value="">All</option>
+                {% for sem in semesters %}
+                    <option value="{{ sem }}" {% if sem|string == selected_semester %}selected{% endif %}>{{ sem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select">
+                <option value="">All</option>
+                {% for yr in years %}
+                    <option value="{{ yr }}" {% if yr|string == selected_year %}selected{% endif %}>{{ yr }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Class</label>
+            <select name="class_name" class="form-select">
+                <option value="">All</option>
+                {% for cls in classes %}
+                    <option value="{{ cls }}" {% if cls == selected_class %}selected{% endif %}>{{ cls }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8 d-flex align-items-end justify-content-start">
+            <button type="submit" class="btn btn-primary me-2">Apply Filters</button>
+            <a href="{{ url_for('admin_students') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Student Table -->
+            {% if student_list %}
+            <div class="table-responsive">
+                <table id="studentTable" class="table table-bordered table-striped">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Class</th>
+                            <th>Department</th>
+                            <th>Semester</th>
+                            <th>Year</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in student_list %}
+                        <tr>
+                            <td>{{ student.student_id }}</td>
+                            <td>{{ student.student_name }}</td>
+                            <td>{{ student.class_name }}</td>
+                            <td>{{ student.department }}</td>
+                            <td>{{ student.semester }}</td>
+                            <td>{{ student.year }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p>No students found for the selected filters.</p>
+        {% endif %}
+
+
+    <hr class="my-5">
+
+    <!-- Search and Delete Student -->
+    <h3>Search Student to Delete</h3>
+    <form method="POST" action="{{ url_for('search_student') }}" class="mb-4">
+        <div class="mb-3">
+            <label for="search_student_id" class="form-label">Enter Student ID</label>
+            <input type="text" class="form-control" name="search_student_id" required>
+        </div>
+        <button type="submit" class="btn btn-warning">Search</button>
+    </form>
+
+    {% if student_to_delete %}
+        <div class="alert alert-info">
+            <p><strong>Student Found:</strong></p>
+            <p>ID: {{ student_to_delete.student_id }}</p>
+            <p>Department: {{ student_to_delete.department }}</p>
+            <form method="POST" action="{{ url_for('delete_student', student_id=student_to_delete.id) }}">
+                <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            </form>
+        </div>
+    {% elif search_performed %}
+        <p class="text-danger">No student found with the provided ID.</p>
+    {% endif %}
+    <script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script> 
+<script>
+    $(document).ready(function() {
+        $('#studentTable').DataTable({
+            "paging": true,            // Enable pagination
+            "searching": true,         // Enable search functionality
+            "ordering": true,          // Enable sorting on columns
+            "info": true,              // Display table information (e.g., "Showing 1 to 10 of 50 entries")
+            "lengthMenu": [5, 10, 25, 50],  // Options for the number of rows per page
+            "pageLength": 10           // Default rows per page
+        });
+    });
+</script>
+
+</div>
+{% endblock %}

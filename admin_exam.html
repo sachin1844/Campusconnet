@@ -1,0 +1,130 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block title %}Exam Management{% endblock %}
+{% block heading %}Manage Exams{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <!-- Bootstrap Nav Tabs -->
+    <!-- Bootstrap Nav Tabs -->
+    <ul class="nav nav-pills mb-4" id="examSlotTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="exams-tab" data-bs-toggle="pill" data-bs-target="#exams" type="button" role="tab" aria-controls="exams" aria-selected="true">Exams</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="{{ url_for('view_slots') }}" class="nav-link" id="slots-tab" role="tab" aria-controls="slots" aria-selected="false">Slots</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="{{ url_for('admin_allocation') }}" class="nav-link" id="allocation-tab" role="tab" aria-controls="allocation" aria-selected="false">View Allocation</a>
+        </li>
+    </ul>
+
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="examSlotTabsContent">
+
+        <!-- Exams Tab -->
+        <div class="tab-pane fade show active" id="exams" role="tabpanel" aria-labelledby="exams-tab">
+            <!-- Add New Exam -->
+            <h3>Add New Exam</h3>
+            <form action="{{ url_for('add_exam') }}" method="POST" class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Exam Name</label>
+                    <input type="text" class="form-control" name="exam_name" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Year</label>
+                    <select name="year" class="form-select" required>
+                        <option value="">-- Select Year --</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-success">Add Exam</button>
+                </div>
+            </form>
+
+            <hr class="my-5">
+
+            <!-- Filter Exams -->
+            <h3>All Exams</h3>
+            <form method="get" action="{{ url_for('admin_exams') }}" class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label for="year" class="form-label">Year</label>
+                    <select name="year" class="form-select">
+                        <option value="">All</option>
+                        {% for y in years %}
+                            <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end justify-content-start">
+                    <button type="submit" class="btn btn-primary me-2">Apply Filters</button>
+                    <a href="{{ url_for('admin_exams') }}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+
+            <!-- Exam Table -->
+            {% if exams %}
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Exam Name</th>
+                        <th>Year</th>
+                        <th>Scheduled</th>
+                        <th>Results Published</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td>{{ exam.exam_name }}</td>
+                        <td>{{ exam.year }}</td>
+                        <td>{{ 'Yes' if exam.scheduled else 'No' }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('toggle_result', exam_id=exam.id) }}">
+                                <button type="submit" class="btn btn-sm {{ 'btn-success' if exam.results_published else 'btn-warning' }}">
+                                    {{ 'Published' if exam.results_published else 'Not Published' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No exams found for the selected filters.</p>
+            {% endif %}
+
+            <hr class="my-5">
+
+            <!-- Delete Exam -->
+            <form method="POST" action="{{ url_for('delete_exam') }}" class="mt-5">
+                <div class="mb-3">
+                    <label for="exam_name" class="form-label">Enter Exam Name to Delete</label>
+                    <input type="text" class="form-control" id="exam_name" name="exam_name" placeholder="e.g., CIA_1" required>
+                </div>
+                <button type="submit" class="btn btn-danger">Delete Exam</button>
+            </form>
+        </div>
+
+    </div> <!-- End of Tab Content -->
+</div> <!-- End of Container -->
+
+{% endblock %}

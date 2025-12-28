@@ -1,0 +1,61 @@
+<!-- staff_login.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login</title>
+
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Link to the login.css file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+
+  <div class="wrapper">
+    <h1>Staff Login</h1>
+
+    <form method="POST">
+      <div class="input-box">
+        <input type="text" id="username" name="username" placeholder="Username" required>
+        <i class="fa-solid fa-user"></i>
+
+      </div>
+
+      <div class="input-box">
+        <input type="password" id="password" name="password" placeholder="Password" required>
+        <i class="fa-solid fa-eye" id="togglePassword"></i>
+      </div>
+
+      <button type="submit" class="btn">Login</button>
+
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="alert">
+            {{ messages[0] }}
+          </div>
+        {% endif %}
+      {% endwith %}
+    </form>
+
+    <div class="register-link">
+      <p><a href="{{ url_for('index') }}">← Back to Home</a></p>
+    </div>
+  </div>
+
+  <!-- Password toggle JS -->
+  <script>
+    const togglePassword = document.querySelector("#togglePassword");
+    const password = document.querySelector("#password");
+
+    togglePassword.addEventListener("click", function () {
+        const type = password.getAttribute("type") === "password" ? "text" : "password";
+        password.setAttribute("type", type);
+        this.classList.toggle("fa-eye-slash");
+    });
+  </script>
+
+</body>
+</html>

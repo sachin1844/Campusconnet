@@ -1,0 +1,55 @@
+{% block head %}
+<!-- Add custom login CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/result_login.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <form method="POST" action="{{ url_for('result_login') }}">
+        <h1 class="text-center mb-4">Student Result Login</h1>
+
+        <!-- Student ID -->
+        <div class="input-box">
+            <input type="text" name="student_id" id="student_id" placeholder="Student ID" required>
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="input-box">
+            <input type="date" name="dob" id="dob" required>
+        </div>
+
+        <!-- CAPTCHA Image and Input -->
+        <div class="input-box text-center">
+            <img src="{{ url_for('captcha_image') }}" id="captcha_img" alt="CAPTCHA" class="mb-2" style="border:1px solid #ccc; border-radius: 5px; width: 100%;">
+            <button type="button" class="btn btn-outline-light btn-sm mt-2" onclick="refreshCaptcha()">Refresh</button>
+            <input type="text" id="captcha" name="captcha" placeholder="Enter CAPTCHA" required class="mt-2">
+        </div>
+
+        <script>
+            function refreshCaptcha() {
+                const captchaImg = document.getElementById("captcha_img");
+                captchaImg.src = "{{ url_for('captcha_image') }}" + "?" + Date.now(); // To avoid cached image
+            }
+        </script>
+
+        <!-- Error Message -->
+        {% if error %}
+        <div class="alert alert-danger mt-3">{{ error }}</div>
+        {% endif %}
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="alert">
+                {{ messages[0] }}
+            </div>
+            {% endif %}
+        {% endwith %}
+        <!-- Submit Button -->
+        <button type="submit" class="btn">Login</button>
+
+        <!-- Back to Index Link -->
+        <div class="register-link">
+            <p><a href="{{ url_for('index') }}">Back to Index</a></p>
+        </div>
+    </form>
+</div>
+{% endblock %}

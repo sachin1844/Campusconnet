@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Student Dashboard{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Bootstrap + DataTables + Custom CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_dashboard.css') }}">
+
+    <!-- Font Awesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Campus Connect</h2>
+            </div>
+            <ul class="sidebar-links">
+                <li><a href="{{ url_for('student_notes_download') }}" id="notes-tab"><i class="fas fa-download"></i> Download Notes</a></li>
+                <li><a href="{{ url_for('change_password') }}" id="password-tab"><i class="fas fa-lock"></i> Change Password</a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+
+       <!-- Main Content Area -->
+<div class="main-content">
+    <section class="dashboard-section">
+        {% block content %}
+        <div class="welcome-section">
+            <div class="welcome-card">
+                <h3>Welcome, {{ student_name }}!</h3>
+                <div class="info-section">
+                    <p><strong>Allocated Hall:</strong> {{ hall }}</p>
+                    <p><strong>Seat No:</strong> {{ seat_no }}</p>
+                </div>
+            </div>
+        </div>
+        {% endblock %}
+    </section>
+</div>
+</div>
+
+<style>
+    /* Styling for main content area */
+    .main-content {
+        padding: 30px;
+        background: linear-gradient(135deg, #bcbdc1, #6c7070);
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        margin-top: 20px;
+    }
+
+    .topbar {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .topbar h1 {
+        font-size: 28px;
+        color: #2c3e50;
+    }
+
+    .dashboard-section {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+    }
+
+    .welcome-section {
+        width: 100%;
+        max-width: 500px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        text-align: center;
+    }
+
+    .welcome-card {
+        padding: 20px;
+    }
+
+    .welcome-card h3 {
+        font-size: 24px;
+        color: #3498db;
+        margin-bottom: 15px;
+    }
+
+    .info-section p {
+        font-size: 16px;
+        color: #333;
+        margin: 5px 0;
+    }
+
+    .info-section strong {
+        font-weight: bold;
+        color: #2c3e50;
+    }
+</style>
+
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Highlight the active sidebar link based on the section (if passed)
+            const activeTab = "{{ section|default('') }}";
+            if (activeTab) {
+                $('#' + activeTab.toLowerCase() + '-tab').addClass('active');
+            }
+
+            // Initialize DataTable if present
+            if ($('#notesTable').length) {
+                $('#notesTable').DataTable({
+                    responsive: true,
+                    searching: true,
+                    lengthChange: false,
+                    ordering: true,
+                    info: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

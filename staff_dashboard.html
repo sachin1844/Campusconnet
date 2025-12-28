@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Staff Dashboard{% endblock %}</title>
+
+    <!-- Viewport and CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/staff_dashboard.css') }}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+
+<body>
+    
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>Campus Connect</h2>
+            </div>
+            <ul class="sidebar-links">
+                <li>
+                    <a href="{{ url_for('staff_notes') }}" id="notes-tab">
+                        <i class="bi bi-journal-text"></i> Notes
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('staff_subjects') }}" id="subjects-tab">
+                        <i class="bi bi-book"></i> Subject Management
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('staff_marks') }}" id="marks-tab">
+                        <i class="bi bi-pencil-square"></i> Allot Marks
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('logout') }}" id="logout-tab">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <header class="topbar">
+                <h1>{% block heading %}Staff Dashboard{% endblock %}</h1>
+            </header>
+
+            <section class="dashboard-section">
+                {% block content %}
+<div class="welcome-section container-fluid">
+    <div class="row justify-content-center g-4">
+        <!-- Total Subjects Card -->
+        <div class="col-md-4 col-sm-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="card-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h5 class="card-title">Total Subjects</h5>
+                    <p class="card-text">{{ total_subjects }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Notes Card -->
+        <div class="col-md-4 col-sm-6">
+            <div class="card dashboard-card">
+                <div class="card-body">
+                    <div class="card-icon">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <h5 class="card-title">Total Notes</h5>
+                    <p class="card-text">{{ total_notes }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-card {
+        border-radius: 10px;
+        background-color: #5f7373;
+        color: white;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .dashboard-card .card-body {
+        padding: 25px;
+    }
+
+    .dashboard-card .card-icon {
+        font-size: 40px;
+        margin-bottom: 15px;
+        color: white;
+    }
+
+    .dashboard-card .card-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-card .card-text {
+        font-size: 1.25rem;
+        font-weight: 500;
+    }
+
+    .dashboard-card:hover {
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-3px);
+    }
+
+    .welcome-section {
+        margin-top: 40px;
+        padding: 10px;
+    }
+</style>
+{% endblock %}
+
+            </section>
+        </div> <!-- end main-content -->
+    </div> <!-- end dashboard-container -->
+
+    <!-- Scripts (after content) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Highlight the active sidebar link based on the section (if passed)
+            const activeTab = "{{ section|default('') }}";
+            if (activeTab) {
+                $('#' + activeTab.toLowerCase() + '-tab').addClass('active');
+            }
+
+            // Initialize DataTable for notes table if exists
+            if ($('#notesTable').length) {
+                $('#notesTable').DataTable({
+                    responsive: true,
+                    searching: true,
+                    lengthChange: false,
+                    ordering: true,
+                    info: false
+                });
+            }
+        });
+    </script>
+</body>
+</html>

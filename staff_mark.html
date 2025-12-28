@@ -1,0 +1,218 @@
+{% extends 'staff_dashboard.html' %}
+{% block title %}Enter & Manage Marks{% endblock %}
+{% block heading %}Marks Entry & Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}  
+    <!-- Filter Form for Loading Students -->
+    <h3>Load Students for Mark Entry</h3>
+    <form id="filter-form" method="POST" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select name="department" id="department" class="form-select" required>
+                <option value="">-- Select Department --</option>
+                <option value="CSE" {% if department == 'CSE' %}selected{% endif %}>CSE</option>
+                <option value="AIDS" {% if department == 'AIDS' %}selected{% endif %}>AIDS</option>
+                <option value="EEE" {% if department == 'EEE' %}selected{% endif %}>EEE</option>
+                <option value="ECE" {% if department == 'ECE' %}selected{% endif %}>ECE</option>
+                <option value="CSBS" {% if department == 'CSBS' %}selected{% endif %}>CSBS</option>
+                <option value="IT" {% if department == 'IT' %}selected{% endif %}>IT</option>
+                <option value="AIML" {% if department == 'AIML' %}selected{% endif %}>AIML</option>
+                <option value="CIVIL" {% if department == 'CIVIL' %}selected{% endif %}>CIVIL</option>
+                <option value="MECH" {% if department == 'MECH' %}selected{% endif %}>MECH</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="year" class="form-label">Year</label>
+            <select name="year" id="year" class="form-select" required>
+                <option value="">-- Select Year --</option>
+                <option value="1" {% if year == '1' %}selected{% endif %}>1</option>
+                <option value="2" {% if year == '2' %}selected{% endif %}>2</option>
+                <option value="3" {% if year == '3' %}selected{% endif %}>3</option>
+                <option value="4" {% if year == '4' %}selected{% endif %}>4</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Semester</label>
+            <select name="semester" id="semester" class="form-select" required>
+                <option value="">-- Select Semester --</option>
+                {% for sem in semesters %}
+                <option value="{{ sem }}" {% if semester == sem %}selected{% endif %}>{{ sem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Class</label>
+            <select name="class_name" id="class_name" class="form-select" required>
+                <option value="">-- Select Class --</option>
+                {% for class in classes %}
+                <option value="{{ class }}" {% if class_name == class %}selected{% endif %}>{{ class }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Subject</label>
+            <select name="subject_code" id="subject" class="form-select" required>
+                <option value="">-- Select Subject --</option>
+                {% for subject in subjects %}
+                <option value="{{ subject.code }}" {% if subject_code == subject.code %}selected{% endif %}>{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Exam</label>
+            <select name="exam" id="exam" class="form-select" required>
+                <option value="">-- Select Exam --</option>
+                {% for exam in exams %}
+                <option value="{{ exam.exam_name }}" {% if exam == exam_name %}selected{% endif %}>{{ exam.exam_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-12 d-flex justify-content-start">
+            <button type="submit" class="btn btn-primary">Load Students</button>
+        </div>
+    </form>
+
+
+    <!-- Students Table Placeholder -->
+    <div id="student-mark-table">
+        {% if students and subject_code and exam %}
+        <form method="POST" action="{{ url_for('staff_marks') }}">
+            <input type="hidden" name="department" value="{{ department }}">
+            <input type="hidden" name="year" value="{{ year }}">
+            <input type="hidden" name="semester" value="{{ semester }}">
+            <input type="hidden" name="class_name" value="{{ class_name }}">
+            <input type="hidden" name="subject_code" value="{{ subject_code }}">
+            <input type="hidden" name="exam" value="{{ exam }}">
+
+            <table class="table table-bordered mt-4">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Subject ID</th>
+                        <th>Marks</th>
+                        <th>Max Marks</th>
+                        <th>Updated By</th>
+                        <th>Updated At</th>
+                        <th>Published</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.student_id }}</td>
+                        <td>{{ student.student_name }}</td>
+                        <td>{{ subject_code }}</td>
+
+                        <td>
+                            {% set mark = marks.get(student.student_id) %}
+                            <input type="number" name="marks_{{ student.student_id }}" value="{{ mark.marks_obtained if mark else '' }}" class="form-control" min="0" max="100">
+                        </td>
+
+                        <td>100</td>
+
+                        <td>
+                            {% set mark = marks.get(student.student_id) %}
+                            {{ mark.updated_by if mark else '-' }}
+                        </td>
+
+                        <td>
+                            {{ mark.updated_at.strftime('%Y-%m-%d %H:%M') if mark and mark.updated_at else '-' }}
+                        </td>
+
+                        <td>
+                            {{ 'Yes' if mark and mark.is_published else 'No' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <button type="submit" class="btn btn-success">Update Marks</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Dynamic Scripts for Semester, Subjects, Classes, and Exams -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const yearSelect = document.getElementById("year");
+        const semesterSelect = document.getElementById("semester");
+        const departmentSelect = document.getElementById("department");
+        const classSelect = document.getElementById("class_name");
+        const subjectSelect = document.getElementById("subject");
+        const examSelect = document.getElementById("exam");
+
+        const semesterMap = {
+            1: [1, 2],
+            2: [3, 4],
+            3: [5, 6],
+            4: [7, 8]
+        };
+
+        yearSelect.addEventListener("change", function () {
+            const selectedYear = yearSelect.value;
+            semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+
+            if (semesterMap[selectedYear]) {
+                semesterMap[selectedYear].forEach(function (sem) {
+                    const opt = document.createElement("option");
+                    opt.value = sem;
+                    opt.textContent = sem;
+                    semesterSelect.appendChild(opt);
+                });
+            }
+        });
+
+        function fetchOptions(url, targetSelect, defaultText) {
+            targetSelect.innerHTML = `<option value="">-- ${defaultText} --</option>`;
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(item => {
+                        const opt = document.createElement("option");
+                        opt.value = item.code || item.name || item;
+                        opt.textContent = item.name || item.exam_name || item;
+                        targetSelect.appendChild(opt);
+                    });
+                });
+        }
+
+        function loadDependentDropdowns() {
+            const dept = departmentSelect.value;
+            const yr = yearSelect.value;
+            const sem = semesterSelect.value;
+
+            if (dept && yr && sem) {
+                fetchOptions(`/get_subjects/${dept}/${yr}/${sem}`, subjectSelect, "Select Subject");
+                fetchOptions(`/get_classes/${dept}/${yr}/${sem}`, classSelect, "Select Class");
+                fetchOptions(`/get_exams/${yr}`, examSelect, "Select Exam");
+            }
+        }
+
+        [departmentSelect, yearSelect, semesterSelect].forEach(sel => {
+            sel.addEventListener("change", loadDependentDropdowns);
+        });
+    });
+</script>
+{% endblock %}

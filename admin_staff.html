@@ -1,0 +1,123 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block title %}Staff Management{% endblock %}
+{% block heading %}Manage Staffs{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <!-- Add New Staff -->
+    <h3>Add New Staff</h3>
+    <form action="{{ url_for('add_staff') }}" method="POST" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label for="staff_id" class="form-label">Staff ID</label>
+            <input type="text" class="form-control" name="staff_id" required>
+        </div>
+        <div class="col-md-4">
+            <label for="staff_password" class="form-label">Password</label>
+            <input type="password" class="form-control" name="staff_password" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select name="department" id="department" class="form-select" required>
+                <option value="">-- Select Department --</option>
+                <option value="CSE">CSE</option>
+                <option value="AIDS">AIDS</option>
+                <option value="EEE">EEE</option>
+                <option value="ECE">ECE</option>
+                <option value="CSBS">CSBS</option>
+                <option value="IT">IT</option>
+                <option value="AIML">AIML</option>
+                <option value="CIVIL">CIVIL</option>
+                <option value="MECH">MECH</option>
+            </select>
+        </div>
+        <div class="col-md-12 d-flex justify-content-end">
+            <button type="submit" class="btn btn-success">Add Staff</button>
+        </div>
+    </form>
+
+    <hr class="my-5">
+
+    <!-- Filter Staff -->
+    <h3>Staff Members</h3>
+    <form method="get" action="{{ url_for('admin_staffs') }}" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label for="staff_department" class="form-label">Department</label>
+            <select name="staff_department" class="form-select">
+                <option value="">All</option>
+                {% for dept in staff_departments %}
+                    <option value="{{ dept }}" {% if dept == selected_staff_department %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8 d-flex align-items-end justify-content-start">
+            <button type="submit" class="btn btn-primary me-2">Apply Filters</button>
+            <a href="{{ url_for('admin_staffs') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Staff Table -->
+    {% if staff_list %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Staff ID</th>
+                <th>Department</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for staff in staff_list %}
+            <tr>
+                <td>{{ staff.staff_id }}</td>
+                <td>{{ staff.department }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No staffs found for the selected filters.</p>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <!-- Search & Delete Staff -->
+    <h3>Search Staff to Delete</h3>
+    <form action="{{ url_for('search_staff') }}" method="POST" class="mb-4">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="search_staff_id" class="form-label">Enter Staff ID</label>
+                <input type="text" class="form-control" name="search_staff_id" required>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-danger">Search & Delete</button>
+            </div>
+        </div>
+    </form>
+
+    {% if staff_to_delete %}
+        <div class="mt-4">
+            <h5>Staff Found:</h5>
+            <p><strong>ID:</strong> {{ staff_to_delete.staff_id }}</p>
+            <p><strong>Department:</strong> {{ staff_to_delete.department }}</p>
+            <form action="{{ url_for('delete_staff', id=staff_to_delete.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this staff?');">
+                <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            </form>
+        </div>
+    {% elif search_performed %}
+        <p class="text-warning mt-3">No staff found with the provided ID.</p>
+    {% endif %}
+</div>
+{% endblock %}

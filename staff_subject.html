@@ -1,0 +1,222 @@
+{% extends 'staff_dashboard.html' %}
+{% block title %}Subject Management{% endblock %}
+{% block heading %}Manage Subjects{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- DataTables with Bootstrap 5 Styling -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+
+    <!-- View Subjects with Filters -->
+    <h3>All Subjects</h3>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}  
+    <form method="POST" action="{{ url_for('staff_subjects') }}" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label for="year" class="form-label">Year</label>
+            <select name="year" class="form-select">
+                <option value="">All</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="semester" class="form-label">Semester</label>
+            <select name="semester" class="form-select">
+                <option value="">All</option>
+                {% for s in semesters %}
+                    <option value="{{ s }}" {% if selected_semester == s|string %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="department" class="form-label">Department</label>
+            <select name="department" class="form-select">
+                <option value="">All</option>
+                {% for d in departments %}
+                    <option value="{{ d }}" {% if selected_department == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8 d-flex align-items-end justify-content-start">
+            <button type="submit" class="btn btn-primary me-2">Apply Filters</button>
+            <a href="{{ url_for('staff_subjects') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>    
+
+    {% if subjects %}
+    <table id="subjectsTable" class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Code</th>
+                <th>Department</th>
+                <th>Year</th>
+                <th>Semester</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for subject in subjects %}
+            <tr>
+                <td>{{ subject.name }}</td>
+                <td>{{ subject.code }}</td>
+                <td>{{ subject.department }}</td>
+                <td>{{ subject.year }}</td>
+                <td>{{ subject.semester }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>    
+    {% else %}
+    <p>No subjects found for the selected filters.</p>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <!-- Add New Subject -->
+    <h3>Add New Subject</h3>
+    <form method="post" action="{{ url_for('add_subject') }}">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Subject Name</label>
+                <input type="text" class="form-control" name="name" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Subject Code</label>
+                <input type="text" class="form-control" name="code" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Department</label>
+                <select name="department" id="department" class="form-select" required>
+                    <option value="">-- Select Department --</option>
+                    <option value="CSE">CSE</option>
+                    <option value="AIDS">AIDS</option>
+                    <option value="EEE">EEE</option>
+                    <option value="ECE">ECE</option>
+                    <option value="CSBS">CSBS</option>
+                    <option value="IT">IT</option>
+                    <option value="AIML">AIML</option>
+                    <option value="CIVIL">CIVIL</option>
+                    <option value="MECH">MECH</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="year" class="form-label">Year</label>
+                <select name="year" id="year" class="form-select" required>
+                    <option value="">-- Select Year --</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Semester</label>
+                <select name="semester" id="semester" class="form-select" required>
+                    <option value="">-- Select Semester --</option>
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success mt-3">Add Subject</button>
+    </form>
+
+    <hr class="my-5">
+    <!-- Bulk Upload -->
+    <form action="{{ url_for('import_subjects') }}" method="POST" enctype="multipart/form-data" class="mb-5">
+        <label for="csv_file" class="form-label">Upload CSV File:</label>
+        <input type="file" name="csv_file" accept=".csv" required class="form-control mb-2">
+        <button type="submit" class="btn btn-primary">Import Subjects</button>
+    </form>
+
+
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const yearSelect = document.getElementById("year");
+            const semesterSelect = document.getElementById("semester");
+    
+            const semesterMap = {
+                1: [1, 2],
+                2: [3, 4],
+                3: [5, 6],
+                4: [7, 8]
+            };
+    
+            yearSelect.addEventListener("change", function () {
+                const selectedYear = yearSelect.value;
+                semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+    
+                if (semesterMap[selectedYear]) {
+                    semesterMap[selectedYear].forEach(function (sem) {
+                        const opt = document.createElement("option");
+                        opt.value = sem;
+                        opt.textContent = sem;
+                        semesterSelect.appendChild(opt);
+                    });
+                }
+            });
+        });
+    </script>
+
+    <!-- Search and Delete Subject -->
+    <form method="POST" action="{{ url_for('delete_subject') }}" class="mt-5">
+        <div class="mb-3">
+            <label for="code" class="form-label">Enter Subject Code to Delete</label>
+            <input type="text" class="form-control" id="code" name="code" placeholder="e.g., ECE504" required>
+        </div>
+        <button type="submit" class="btn btn-danger">Search & Delete</button>
+    </form>
+    
+
+    {% if search_result %}
+        <div class="mt-4">
+            <h5>Subject Found:</h5>
+            <p><strong>{{ search_result.name }}</strong> ({{ search_result.code }}) - {{ search_result.department }}, Year {{ search_result.year }}, Sem {{ search_result.semester }}</p>
+            <form method="post" action="{{ url_for('confirm_delete_subject', subject_id=search_result.id) }}">
+                <button type="submit" class="btn btn-danger">Confirm Delete</button>
+            </form>
+        </div>
+    {% elif search_attempted %}
+        <p class="text-warning mt-3">No subject found matching the search term.</p>
+    {% endif %}
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Bootstrap 5 Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- DataTables -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+    <!-- Initialize DataTable -->
+    <script>
+        $(document).ready(function() {
+            $('#subjectsTable').DataTable({
+                responsive: true,
+                paging: true,
+                searching: true,
+                lengthChange: false,  // Hide "Show X entries"
+                ordering: true,
+                info: true  // Show "Showing 1 to 10 of 50 entries"
+            });
+        });
+    </script>
+
+</div>
+{% endblock %}

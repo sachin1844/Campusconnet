@@ -1,0 +1,267 @@
+{% extends 'staff_dashboard.html' %}
+{% block title %}Manage Notes{% endblock %}
+{% block heading %}Staff Notes Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <style>
+        .note-thumbnail {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            background-color: #f8f9fa; /* Light gray background if image fails */
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        </style>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}  
+    <h3>Upload New Note</h3>
+    <form method="POST" action="{{ url_for('add_note') }}" enctype="multipart/form-data" class="row g-3">
+        <div class="col-md-4">
+            <label class="form-label">File Title</label>
+            <input type="text" name="title" class="form-control" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Department</label>
+            <select name="department" id="department" class="form-select" required>
+                <option value="">-- Select Department --</option>
+                <option value="CSE">CSE</option>
+                <option value="AIDS">AIDS</option>
+                <option value="EEE">EEE</option>
+                <option value="ECE">ECE</option>
+                <option value="CSBS">CSBS</option>
+                <option value="IT">IT</option>
+                <option value="AIML">AIML</option>
+                <option value="CIVIL">CIVIL</option>
+                <option value="MECH">MECH</option>
+            </select>            
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Year</label>
+            <select name="year" id="year" class="form-select" required>
+                <option value="">-- Select Year --</option>
+                {% for y in range(1, 5) %}
+                    <option value="{{ y }}">{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Semester</label>
+            <select name="semester" id="semester" class="form-select" required>
+                <option value="">-- Select Semester --</option>
+                {% for s in range(1, 9) %}
+                    <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Subject</label>
+            <select name="subject_name" id="subject_name" class="form-select" required>
+                <option value="">-- Select Subject --</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Note File (PDF, etc.)</label>
+            <input type="file" name="file" class="form-control" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Thumbnail Image (optional)</label>
+            <input type="file" name="thumbnail" class="form-control">
+        </div>
+        <div class="col-md-12">
+            <button type="submit" class="btn btn-success">Upload Note</button>
+        </div>
+    </form>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const yearEl = document.getElementById('year');
+        const semesterEl = document.getElementById('semester');
+        const deptEl = document.getElementById('department');
+        const subjectEl = document.getElementById('subject_name');
+
+        function updateSubjects() {
+            const year = yearEl.value;
+            const semester = semesterEl.value;
+            const department = deptEl.value.trim();
+
+            if (year && semester && department) {
+                fetch(`/get_subjects/${encodeURIComponent(department)}/${year}/${semester}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        subjectEl.innerHTML = '<option value="">-- Select Subject --</option>';
+                        data.forEach(subject => {
+                            const option = document.createElement('option');
+                            option.value = subject.name;
+                            option.textContent = subject.name;
+                            subjectEl.appendChild(option);
+                        });
+                    });
+
+            } else {
+                subjectEl.innerHTML = '<option value="">-- Select Subject --</option>';
+            }
+        }
+
+        yearEl.addEventListener('change', updateSubjects);
+        semesterEl.addEventListener('change', updateSubjects);
+        deptEl.addEventListener('input', updateSubjects);  // Also allows typing in department
+    });
+    </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const yearSelect = document.querySelector("select[name='year']");
+        const semesterSelect = document.querySelector("select[name='semester']");
+
+        const semesterOptions = {
+            1: [1, 2],
+            2: [3, 4],
+            3: [5, 6],
+            4: [7, 8]
+        };
+
+        function updateSemesters() {
+            const selectedYear = yearSelect.value;
+            semesterSelect.innerHTML = '<option value="">-- Select Semester --</option>';
+            
+            if (semesterOptions[selectedYear]) {
+                semesterOptions[selectedYear].forEach(function (sem) {
+                    const option = document.createElement("option");
+                    option.value = sem;
+                    option.textContent = sem;
+                    semesterSelect.appendChild(option);
+                });
+            }
+        }
+
+        yearSelect.addEventListener("change", updateSemesters);
+    });
+</script>
+
+
+
+    <!-- Delete Note -->
+    <h3>Search and Delete Note</h3>
+    <form method="POST" action="{{ url_for('delete_note') }}">
+        <div class="mb-3">
+            <label class="form-label">Enter Filename to Delete</label>
+            <input type="text" name="filename" class="form-control" placeholder="eg. C# Volume 1" required>
+        </div>
+        <button type="submit" name="search" class="btn btn-danger">Search & Delete</button>
+    </form>
+
+    {% if file %}
+    <div class="mt-4">
+        <h5>Note Found:</h5>
+        <p><strong>{{ file.filename }}</strong> ({{ file.subject_name }}) - {{ file.department }}, Year {{ file.year }}, Sem {{ file.semester }}</p>
+        <form method="POST" action="{{ url_for('delete_note') }}">
+            <input type="hidden" name="filename" value="{{ file.filename }}">
+            <button type="submit" name="confirm_delete" class="btn btn-danger">Confirm Delete</button>
+        </form>
+    </div>
+    {% elif request.form.get('filename') %}
+    <p class="text-warning mt-3">No note found matching that filename.</p>
+    {% endif %}
+
+    <!-- Filter Notes -->
+    <h3>All Notes</h3>
+    <form method="POST" action="{{ url_for('staff_notes') }}" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Department</label>
+            <select name="department" class="form-select">
+                <option value="">All</option>
+                {% for d in departments %}
+                    <option value="{{ d }}" {% if selected_department == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select">
+                <option value="">All</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if selected_year == y|string %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Semester</label>
+            <select name="semester" class="form-select">
+                <option value="">All</option>
+                {% for s in semesters %}
+                    <option value="{{ s }}" {% if selected_semester == s|string %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Subject</label>
+            <select name="subject_name" class="form-select">
+                <option value="">All</option>
+                {% for subj in subjects %}
+                    <option value="{{ subj }}" {% if selected_subject == subj %}selected{% endif %}>{{ subj }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-8 d-flex align-items-end justify-content-start">
+            <button type="submit" class="btn btn-primary me-2">Apply Filters</button>
+            <a href="{{ url_for('staff_notes') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Notes Grid View -->
+    {% if notes %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for note in notes %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                {% if note.thumbnail and 'static/' in note.thumbnail %}
+                    <img src="{{ url_for('static', filename=note.thumbnail.split('static/')[-1].replace('\\', '/')) }}"
+                        alt="Thumbnail"
+                        class="note-thumbnail card-img-top">
+                {% else %}
+                    <img src="{{ url_for('static', filename='default_thumb.jpg') }}"
+                        alt="No Thumbnail"
+                        class="note-thumbnail card-img-top">
+                {% endif %}
+
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ note.filename }}</h5>
+                    <p class="card-text mb-1"><strong>Subject:</strong> {{ note.subject_name }}</p>
+                    <p class="card-text mb-1"><strong>Dept:</strong> {{ note.department }}</p>
+                    <p class="card-text mb-1"><strong>Year:</strong> {{ note.year }}, <strong>Sem:</strong> {{ note.semester }}</p>
+                    <p class="card-text mb-2"><strong>Uploaded By:</strong> {{ note.uploaded_by }}</p>
+                    <p class="card-text mb-2"><strong>Uploaded By:</strong> {{ note.uploaded_at }}</p>
+                    <p class="card-text mb-2"><strong>Size:</strong> {{ note.size_display }}</p>
+                    <a href="{{ url_for('static', filename=note.filepath.strip('static/').replace('\\','/')) }}" 
+                        class="btn btn-sm btn-success" target="_blank">
+                        view
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center mt-4">
+        No notes found for the selected filters.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

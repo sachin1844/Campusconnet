@@ -1,0 +1,167 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block title %}Slot Management{% endblock %}
+{% block heading %}Manage Exam Slots{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Bootstrap Nav Tabs -->
+    <ul class="nav nav-pills mb-4" id="examSlotTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a href="{{ url_for('admin_exams') }}" class="nav-link" id="exams-tab" role="tab" aria-controls="exams" aria-selected="false">Exams</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="slots-tab" data-bs-toggle="pill" data-bs-target="#slots" type="button" role="tab" aria-controls="slots" aria-selected="true">Slots</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="{{ url_for('admin_allocation') }}" class="nav-link" id="allocation-tab" role="tab" aria-controls="allocation" aria-selected="false">View Allocation</a>
+        </li>
+    </ul>
+
+    <!-- Add Slot Form -->
+    <h3>Add New Slot</h3>
+    <form action="{{ url_for('add_slot') }}" method="POST" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label class="form-label">Slot ID</label>
+            <input type="text" class="form-control" name="slot_id" placeholder="e.g., Slot 1" required>
+        </div>
+
+        <div class="col-md-3">
+            <label for="examSelect" class="form-label">Select Exams</label>
+            <select class="form-select" name="exams" id="examSelect" multiple required>
+                {% for exam in exams %}
+                    <option value="{{ exam.id }}" data-max-subjects="{{ exam.max_subjects }}">
+                        {{ exam.exam_name }} ({{ exam.year }} year)
+                    </option>
+                {% endfor %}
+            </select>                       
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Dates</label>
+            <input type="text" class="form-control" name="dates" id="datesPicker" placeholder="Select dates" required>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Session</label>
+            <select name="session" class="form-select" required>
+                <option value="">-- Select --</option>
+                <option value="FN">FN (Morning)</option>
+                <option value="AN">AN (Afternoon)</option>
+            </select>
+        </div>
+
+        <div class="col-md-12 mt-2">
+            <p id="requiredDatesMessage">Please select <strong>{{ required_dates }}</strong> dates.</p>
+        </div>
+
+        <div class="col-md-1 d-flex align-items-end justify-content-end">
+            <button type="submit" class="btn btn-success">Add Slot</button>
+        </div>
+    </form>
+
+    <hr class="my-5">
+
+    <!-- All Slots Table -->
+    <h3>All Slots</h3>
+    {% if slots %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Slot ID</th>
+                <th>Exams</th>
+                <th>Dates</th>
+                <th>Session</th>
+                <th>Students Count</th>
+                <th>Allocate</th>
+                <th>Delete Slots</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slot in slots %}
+            <tr>
+                <td>{{ slot.slot_id }}</td>
+                <td>{{ slot.exams }}</td>
+                <td>{{ slot.dates }}</td>
+                <td>{{ slot.session }}</td>
+                <td>{{ slot.students_count }}</td>
+                <td>
+                    {% if slot.schedule_allocation_status %}
+                        <button class="btn btn-secondary btn-sm" disabled>Allocated</button>
+                    {% else %}
+                        <form method="POST" action="{{ url_for('allocate_slot', slot_id=slot.id) }}" style="display:inline;">
+                            <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                            <button type="submit" class="btn btn-success btn-sm">Allocate</button>
+                        </form>
+                    {% endif %}
+                </td>                
+                <td>
+                    <form method="POST" action="{{ url_for('delete_slot', slot_id=slot.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No slots added yet.</p>
+    {% endif %}
+</div>
+
+<!-- Flatpickr CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Flatpickr JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        flatpickr("#datesPicker", {
+            mode: "multiple",
+            dateFormat: "d-m-Y",
+            separator: ", ",
+            disableMobile: true,
+            locale: "en",
+            minDate: "today"
+        });
+
+        // Update Required Dates dynamically
+        document.getElementById('examSelect').addEventListener('change', function () {
+            let selectedExams = this.selectedOptions;
+            let maxSubjects = 0;
+
+            for (let option of selectedExams) {
+                let examMaxSubjects = option.getAttribute('data-max-subjects');
+                if (examMaxSubjects > maxSubjects) {
+                    maxSubjects = examMaxSubjects;
+                }
+            }
+
+            document.getElementById('requiredDatesMessage').innerHTML = `Please select <strong>${maxSubjects}</strong> dates.`;
+        });
+    });
+</script>
+
+{% endblock %}

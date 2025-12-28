@@ -1,0 +1,125 @@
+{% extends 'admin_dashboard.html' %}
+{% block heading %}View Allocations{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Bootstrap Nav Tabs -->
+    <ul class="nav nav-pills mb-4" id="examSlotTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a href="{{ url_for('admin_exams') }}" class="nav-link" id="exams-tab" role="tab" aria-controls="exams" aria-selected="false">Exams</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="{{ url_for('view_slots') }}" class="nav-link" id="slots-tab" role="tab" aria-controls="slots" aria-selected="false">Slots</a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="allocation-tab" data-bs-toggle="pill" data-bs-target="#allocation" type="button" role="tab" aria-controls="allocation" aria-selected="true">View Allocation</button>
+        </li>
+    </ul>
+
+
+    {% for hall_number, allocations in data.items() %}
+        <div class="card mb-5">
+            <div class="card-header bg-primary text-white">
+                <h4>Hall {{ hall_number }}</h4>
+            </div>
+            <div class="card-body">
+                {% if allocations %}
+                    <!-- Filters -->
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <select class="form-control filter" data-filter="row" data-hall="{{ hall_number }}">
+                                <option value="">Filter by Row</option>
+                                {% for r in allocations|map(attribute='row')|unique %}
+                                    <option value="{{ r }}">{{ r }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-control filter" data-filter="column" data-hall="{{ hall_number }}">
+                                <option value="">Filter by Column</option>
+                                {% for c in allocations|map(attribute='column')|unique %}
+                                    <option value="{{ c }}">{{ c }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-control filter" data-filter="bench_id" data-hall="{{ hall_number }}">
+                                <option value="">Filter by Bench</option>
+                                {% for b in allocations|map(attribute='bench_id')|unique %}
+                                    <option value="{{ b }}">{{ b }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered allocated-table" id="table-{{ hall_number }}">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Student Name</th>
+                                    <th>Year</th>
+                                    <th>Department</th>
+                                    <th>Seat ID</th>
+                                    <th>Row</th>
+                                    <th>Column</th>
+                                    <th>Bench</th>
+                                    <th>Slot ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alloc in allocations %}
+                                    <tr data-row="{{ alloc.row }}" data-column="{{ alloc.column }}" data-bench_id="{{ alloc.bench_id }}">
+                                        <td>{{ alloc.student_id }}</td>
+                                        <td>{{ alloc.student_name }}</td>
+                                        <td>{{ alloc.year }}</td>
+                                        <td>{{ alloc.department }}</td>
+                                        <td>{{ alloc.seat_id }}</td>
+                                        <td>{{ alloc.row }}</td>
+                                        <td>{{ alloc.column }}</td>
+                                        <td>{{ alloc.bench_id }}</td>
+                                        <td>{{ alloc.slot_id }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No seat allocations yet for this hall.</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<script>
+    document.querySelectorAll('.filter').forEach(filter => {
+        filter.addEventListener('change', function() {
+            const hall = this.dataset.hall;
+            const filterType = this.dataset.filter;
+            const filterValue = this.value;
+            const table = document.getElementById('table-' + hall);
+            const rows = table.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                const match = filterValue === "" || row.dataset[filterType] === filterValue;
+                row.style.display = match ? "" : "none";
+            });
+        });
+    });
+</script>
+{% endblock %}

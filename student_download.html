@@ -1,0 +1,122 @@
+{% extends "student_dashboard.html" %}
+{% block title %}Download Notes{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h3 class="mb-3 text-center">Download Notes</h3>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <!-- Filters -->
+    <form method="POST" class="row g-3 mb-4">
+        <div class="col-md-3">
+            <label for="department" class="form-label">Department</label>
+            <select class="form-select" name="department" id="department">
+                {% for dept in departments %}
+                    <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>{{ dept }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="year" class="form-label">Year</label>
+            <select class="form-select" name="year" id="year">
+                {% for y in years %}
+                    <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label for="semester" class="form-label">Semester</label>
+            <select class="form-select" name="semester" id="semester">
+                {% for sem in semesters %}
+                    <option value="{{ sem }}" {% if sem == selected_semester %}selected{% endif %}>{{ sem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label for="subject_name" class="form-label">Subject</label>
+            <select class="form-select" name="subject_name" id="subject_name">
+                <option value="">All</option>
+                {% for subject in subjects %}
+                    <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %}>{{ subject }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-8 d-flex align-items-end justify-content-start">
+            <button type="submit" class="btn btn-primary me-2">Apply Filters</button>
+            <a href="{{ url_for('student_notes_download') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- Notes Grid View -->
+    {% if notes %}
+    <style>
+        .note-thumbnail {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            background-color: #f8f9fa; /* Light gray background if image fails */
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+        }
+        </style>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for note in notes %}
+        <div class="col">
+            <div class="card h-100 shadow-sm">
+                {% if note.thumbnail and 'static/' in note.thumbnail %}
+                    <img src="{{ url_for('static', filename=note.thumbnail.split('static/')[-1].replace('\\', '/')) }}"
+                        alt="Thumbnail"
+                        class="note-thumbnail card-img-top">
+                {% else %}
+                    <img src="{{ url_for('static', filename='default_thumb.jpg') }}"
+                        alt="No Thumbnail"
+                        class="note-thumbnail card-img-top">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ note.filename }}</h5>
+                    <p class="card-text mb-1"><strong>Subject:</strong> {{ note.subject_name }}</p>
+                    <p class="card-text mb-1"><strong>Dept:</strong> {{ note.department }}</p>
+                    <p class="card-text mb-1"><strong>Year:</strong> {{ note.year }}, <strong>Sem:</strong> {{ note.semester }}</p>
+                    <p class="card-text mb-1"><strong>Uploaded By:</strong> {{ note.uploaded_by }}</p>
+                    <p class="card-text mb-2"><strong>Uploaded At:</strong> {{ note.uploaded_at }}</p>
+                    <p class="card-text mb-2"><strong>Size:</strong> {{ note.size_display }}</p>
+                    <a href="{{ url_for('static', filename=note.filepath.split('static/')[-1].replace('\\','/')) }}" 
+                       target="_blank"
+                       class="btn btn-sm btn-success">
+                        View
+                    </a>
+                    <a href="{{ url_for('static', filename=note.filepath.split('static/')[-1].replace('\\','/')) }}" 
+                       target="_blank"
+                       class="btn btn-sm btn-success" download>
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center mt-4">
+        No notes found for the selected filters.
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

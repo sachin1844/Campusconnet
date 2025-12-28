@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Dashboard{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- FontAwesome for icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+
+  <!-- Admin Dashboard Custom CSS -->
+  <link href="{{ url_for('static', filename='css/admin_dashboard.css') }}" rel="stylesheet">
+</head>
+<body>
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+      <div class="alert-container">
+          {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+          {% endfor %}
+      </div>
+  {% endif %}
+{% endwith %}
+  <div class="dashboard-container">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="logo">
+        <h2>Campus Connect</h2>
+      </div>
+      <ul class="sidebar-links">
+        <li><a href="{{ url_for('admin_students') }}"><i class="fas fa-user-graduate"></i> Student Management</a></li>
+        <li><a href="{{ url_for('admin_staffs') }}"><i class="fas fa-chalkboard-teacher"></i> Staff Management</a></li>
+        <li><a href="{{ url_for('admin_exams') }}"><i class="fas fa-clipboard-list"></i> Exam Management</a></li>
+        <li><a href="{{ url_for('admin_halls') }}"><i class="fas fa-school"></i> Hall Management</a></li>
+        <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="topbar">
+        <h1>{% block heading %}Admin Dashboard{% endblock %}</h1>
+      </header>
+
+      <section class="dashboard-section">
+        {% block content %}
+        <div class="row">
+          <!-- Total Halls Card -->
+          <div class="col-md-3 mb-3">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="card-icon">
+                  <i class="fas fa-building"></i> <!-- Hall Icon -->
+                </div>
+                <h5 class="card-title">Total Halls</h5>
+                <p class="card-text">{{ total_halls }}</p>
+              </div>
+            </div>
+          </div>
+        
+          <!-- Total Students Card -->
+          <div class="col-md-3 mb-3">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="card-icon">
+                  <i class="fas fa-user-graduate"></i> <!-- Student Icon -->
+                </div>
+                <h5 class="card-title">Total Students</h5>
+                <p class="card-text">{{ total_students }}</p>
+              </div>
+            </div>
+          </div>
+        
+          <!-- Total Exams Card -->
+          <div class="col-md-3 mb-3">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="card-icon">
+                  <i class="fas fa-clipboard-list"></i> <!-- Exam Icon -->
+                </div>
+                <h5 class="card-title">Total Exams</h5>
+                <p class="card-text">{{ total_exams }}</p>
+              </div>
+            </div>
+          </div>
+        
+          <!-- Total Staff Card -->
+          <div class="col-md-3 mb-3">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="card-icon">
+                  <i class="fas fa-chalkboard-teacher"></i> <!-- Staff Icon -->
+                </div>
+                <h5 class="card-title">Total Staff</h5>
+                <p class="card-text">{{ total_staff }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endblock %}
+        
+        <!-- Custom CSS -->
+        <style>
+          .dashboard-card {
+            border-radius: 10px;
+            background-color: #5f7373; /* Uniform blue color */
+            color: white;
+            text-align: center;
+          }
+        
+          .dashboard-card .card-body {
+            padding: 20px;
+          }
+        
+          .dashboard-card .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+          }
+        
+          .dashboard-card .card-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+          }
+        
+          .dashboard-card .card-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+          }
+        
+          .card-icon i {
+            color: #fff; /* Ensure icon color is white */
+          }
+        
+          .dashboard-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: translateY(-5px);
+          }
+        
+          .row {
+            display: flex;
+            justify-content: space-between;
+          }
+        </style>
+        
+
+      </section>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+
+  <script>
+    $(document).ready(function() {
+      $('#studentTable').DataTable();
+      $('#staffTable').DataTable();
+    });
+  </script>
+</body>
+</html>
